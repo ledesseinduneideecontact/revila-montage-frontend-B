@@ -1,0 +1,44 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+buildArgs = []
+watchPatterns = ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.vue", "**/*.json", "src/**/*", "package*.json", "vite.config.*", "index.html"]
+
+[deploy]
+numReplicas = 1
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
+sleepApplication = false
+
+[[services]]
+name = "revila-frontend"
+type = "web"
+region = "us-west1"
+
+[[services.ports]]
+port = 3000
+targetPort = 3000
+protocol = "HTTP"
+
+[services.resources]
+cpu = 1000
+memory = 2048
+disk = 10
+
+[services.healthcheck]
+path = "/"
+interval = 30
+timeout = 5
+retries = 3
+initialDelaySeconds = 30
+
+[services.scaling]
+minReplicas = 1
+maxReplicas = 2
+targetCPUUtilization = 70
+targetMemoryUtilization = 70
+
+[env]
+NODE_ENV = "production"
+# VITE_API_URL sera définie via les variables d'environnement Railway
+# pour pointer vers le service backend
